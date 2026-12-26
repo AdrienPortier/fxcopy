@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "FxCopy",
+  "version": "1.0.0",
+  "icons": { "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
+  "description": "Quand on copie un lien de tweet, le remplace par fxtwitter.com si le site répond, sinon par x.com.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "fxcopy@extension.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["clipboardRead", "clipboardWrite", "tabs", "https://fxtwitter.com/*"],
+  "background": { "scripts": ["background.js"], "persistent": true }
+}
