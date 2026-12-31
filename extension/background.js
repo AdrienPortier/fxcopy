@@ -13,15 +13,26 @@ const X_PAGES = ["*://*.x.com/*", "*://*.twitter.com/*"];
 const TWEET = /^(?:https?:\/\/)?(?:(?:www|mobile)\.)?(?:x|twitter)\.com(\/(?:i\/web|\w+)\/status\/\d+(?:\/(?:photo|video)\/\d+)?)\/?(?:[?#]\S*)?$/i;
 
 let busy = false;
-let wasOnX = false;
+let xUrls = []; // adresse de l'onglet X à ce passage et au précédent
 let failedText = null;
 let failedAt = 0;
 
-async function isOnX() {
+// Adresse de l'onglet affiché s'il est sur X, sinon null.
+async function currentXUrl() {
   const win = await browser.windows.getLastFocused();
-  if (!win.focused) return false;
-  const tabs = await browser.tabs.query({ active: true, windowId: win.id, url: X_PAGES });
-  return tabs.length > 0;
+  if (!win.focused) return null;
+  const [tab] = await browser.tabs.query({ active: true, windowId: win.id, url: X_PAGES });
+  return tab ? tab.url : null;
+}
+
+// Seuls deux gestes sont convertis : la barre d'adresse (texte identique à
+// l'adresse de l'onglet) et le bouton « Copier le lien » (qui ajoute ?s=…).
+// « Copier l'adresse de la vidéo » donne …/video/1 : il faut garder ce lien
+// intact, sinon la vidéo ne s'incruste plus quand on la reposte sur X.
+function isWantedCopy(text) {
+  if (/[?&]s=\d+/.test(text)) return true;
+  if (/\/video\/\d+\/?$/i.test(text)) return false;
+  return xUrls.includes(text);
 }
 
 async function fxResponds() {
@@ -48,7 +59,11 @@ async function convertClipboard() {
     failedText = null;
     return;
   }
-  if (text === failedText && Date.now() - failedAt < RETRY_MS) return;
+  if (text === failedText) {
+    if (Date.now() - failedAt < RETRY_MS) return;
+  } else if (!isWantedCopy(text.trim())) {
+    return;
+  }
 
   const up = await fxResponds();
   const link = `https://${up ? "fxtwitter.com" : "x.com"}${match[1]}`;
@@ -65,10 +80,12 @@ async function tick() {
   if (busy) return;
   busy = true;
   try {
-    const onX = await isOnX();
+    const url = await currentXUrl();
+    const previous = xUrls[0];
+    xUrls = [url, previous].filter(Boolean);
     // Une dernière vérification après avoir quitté X, pour « copier puis Alt+Tab ».
-    if (onX || wasOnX) await convertClipboard();
-    wasOnX = onX;
+    if (xUrls.length) await convertClipboard();
+    if (!url) xUrls = [];
   } catch (e) {
     console.error("FxCopy :", e);
   } finally {

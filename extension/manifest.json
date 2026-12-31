@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "FxCopy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icons": { "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
   "description": "Quand on copie un lien de tweet, le remplace par fxtwitter.com si le site répond, sinon par x.com.",
   "browser_specific_settings": {

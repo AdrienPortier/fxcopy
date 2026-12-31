@@ -8,6 +8,7 @@ Extension Firefox : copiez un lien de tweet, collez un lien fxtwitter avec aper�
 - Si fxtwitter ne répond pas, le lien reste sur x.com.
 - Retire les paramètres de suivi (`?s=20&t=...`).
 - Ne touche ni aux profils, ni aux textes qui contiennent un lien.
+- Laisse intact « Copier l'adresse de la vidéo », pour pouvoir reposter la vidéo dans un tweet.
 
 ![Présentation](visuels/presentation-1280x800.png)
 
